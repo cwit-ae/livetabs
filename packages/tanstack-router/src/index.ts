@@ -14,3 +14,6 @@ export { WorkspaceProvider } from "./provider"
 export type { WorkspaceProviderProps } from "./provider"
 
 export { tanstackRouterAdapter } from "./adapter"
+
+// Isolated tabs: a router per tab, with sleeping background pages.
+export * from "./isolated"

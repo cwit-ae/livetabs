@@ -13,6 +13,7 @@ plus:
 - A pre-wired `WorkspaceProvider` (TanStack adapter + keep-alive baked in).
 - `tanstackRouterAdapter` (the `RouterAdapter` implementation).
 - `useKeptPathname`, `useFrozenLocation`, `FrozenLocationProvider`.
+- [Isolated tabs](#isolated-tabs): a router per tab, with sleeping background pages.
 
 Tab groups and opt-in session persistence come from the core and are
 re-exported here — no extra install.
@@ -95,6 +96,96 @@ function LeadDetail() {
 
 Inside a kept subtree, use `useKeptPathname()` rather than `useLocation()` —
 a backgrounded page must act on its own URL, not the live one.
+
+## Isolated tabs
+
+`KeepAliveOutlet` keeps leaf pages mounted under one shared router. That is
+light, and right for many apps, but the router still has a single location:
+the layouts and guards around a kept page are not kept with it, a hidden page
+that reads the router sees the *active* tab's params, and every hidden page
+keeps its effects running.
+
+`createTabWorkspace` is for apps where that matters. Each tab is a place of its
+own, with its own router:
+
+| | `KeepAliveOutlet` | Isolated tabs |
+| --- | --- | --- |
+| Router | one, shared | one per tab, same route tree |
+| Layouts, guards, error screens | around the outlet only | in every tab |
+| `useParams` / `useSearch` in a hidden page | the active tab's (use the frozen hooks) | its own |
+| Hidden pages | keep running | sleep (React `<Activity>`), or run if you say so |
+| Unsaved work | up to you | asks before closing, never evicted |
+| React | 18+ | 19.2+ |
+
+```tsx
+import {
+  ActiveTabRouter,
+  TabPages,
+  createTabWorkspace,
+} from "@live-tabs/tanstack-router"
+
+const workspace = createTabWorkspace({
+  createRouter: (history) => createRouter({ routeTree, history }),
+  home: { key: "/", href: "/", title: "Home" },
+  // Which addresses share a tab. Default: one tab per pathname.
+  identify: (href) => {
+    const [path] = href.split(/[?#]/)
+    const customer = /^\/customers\/([^/]+)/.exec(path)
+    return customer
+      ? { key: customer[0], title: "Customer" }
+      : { key: path, title: path }
+  },
+})
+
+function App() {
+  return (
+    <>
+      <ActiveTabRouter workspace={workspace}>
+        <Sidebar /> {/* links here open tabs */}
+      </ActiveTabRouter>
+      <MyTabBar workspace={workspace} />
+      <TabPages workspace={workspace} />
+    </>
+  )
+}
+```
+
+Nothing changes in the pages. A `<Link>` or `navigate()` to an address of
+another tab opens that tab, or shows it if it is open; one to the same tab
+navigates inside it. `replace` takes the tab's place.
+
+**In a page**
+
+```tsx
+useTabTitle(customer?.name)               // names the tab
+useTabUnsaved(form.isDirty, form.save)    // asks before it closes; can save on the way out
+const portal = useTabPortal()             // portal dialogs here, and they hide with the tab
+```
+
+**The strip** is yours to draw. `workspace.store` is a Zustand hook with `tabs`,
+`groups`, `activeId` and `closed`, plus `move`, `setPinned`, `createGroup`,
+`setGroup` and `updateGroup`. On the workspace itself: `open`, `activate`,
+`close` (asks first), `reopen`, `duplicate`, `openBlank`.
+
+**Sleeping and running.** A tab that leaves the screen keeps its state, refs,
+DOM and typed text, while its effects are cleaned up as if it had unmounted, so
+twenty open tabs cost one page's worth of requests. A page that cannot survive
+that (a rich text editor, a live session) can stay running: return
+`runs: true` from `identify`, and ignore window-wide keys in it while
+`useTabActive()` is false. Only the `keepLive` most recent tabs (default 5) and
+those with unsaved work stay mounted; the others load again when visited.
+
+**Limits.** Past `maxTabs` (default 20) the least recently used tab closes.
+Pinned tabs and unsaved work never do. Change both with
+`workspace.store.getState().setLimits(...)`.
+
+**Back and Forward** go through the pages in the order they were visited,
+whichever tab each was in.
+
+**Other options:** `persist` (the strip over reloads, `sessionStorage` by
+default), `inScope` and `leave` (addresses that do not belong in tabs),
+`confirmClose` (your own dialog: answer `"keep"`, `"discard"` or `"save"`),
+`warnOnUnload`, and `single` (one tab, as if there were none).
 
 ## Tab groups
 
