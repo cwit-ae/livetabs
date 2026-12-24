@@ -302,6 +302,26 @@ describe("isolated tabs", () => {
     expect(titles()).toEqual(["Home", "Record 7"])
   })
 
+  it("knows a blank tab by its address after a reload", async () => {
+    window.history.replaceState(null, "", "/blank")
+    await start({
+      identify: (href) => ({ ...identify(href), blank: href.startsWith("/blank") }),
+    })
+    expect(titles()).toEqual(["Home", "/blank"])
+    await click("choose 7")
+    expect(titles()).toEqual(["Home", "Record 7"])
+  })
+
+  it("never drops unsaved work for a page that is open already", async () => {
+    await start()
+    await run(() => workspace.open("/records/9"))
+    await run(() => workspace.open("/records/1"))
+    await type("1", "unsaved")
+    await click("replace 1")
+    expect(titles()).toEqual(["Home", "Record 9", "Record 1"])
+    expect(screen.getByText("record 9")).toBeVisible()
+  })
+
   it("shows the active tab's router to the shell", async () => {
     await start()
     await click("open 1")

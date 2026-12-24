@@ -33,6 +33,8 @@ export type TabTarget = {
    * ignore window-wide keys while `useTabActive()` is false.
    */
   runs?: boolean
+  /** A starting page: the first page opened from it takes its tab's place. */
+  blank?: boolean
 }
 
 export type CloseAnswer = "keep" | "discard" | "save"
@@ -297,6 +299,7 @@ export function createTabWorkspace(options: TabWorkspaceOptions): TabWorkspace {
         title: target.title ?? target.key,
         iconKey: target.iconKey,
         runs: target.runs,
+        blank: target.blank,
         ...how.from,
         key: target.key,
         href,
@@ -317,15 +320,17 @@ export function createTabWorkspace(options: TabWorkspaceOptions): TabWorkspace {
     if (target.key === tab.key) return false
 
     const active = isActive(tabId)
-    const takesPlace = (replace || tab.blank === true) && !tab.home
     const other = byKey(target.key)
+    // A page may turn into another one; it is never dropped for one that is open already while it holds unsaved work.
+    const takesPlace =
+      (replace || tab.blank === true) && !tab.home && !(other && tab.unsaved)
     if (!other && takesPlace) {
       store.getState().update(tabId, {
         key: target.key,
         title: target.title ?? target.key,
         iconKey: target.iconKey,
         runs: target.runs,
-        blank: false,
+        blank: target.blank ?? false,
       })
       return false
     }
