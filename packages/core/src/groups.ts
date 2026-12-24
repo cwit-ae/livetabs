@@ -19,8 +19,11 @@ export function nextGroupId(): string {
   return `ltg_${groupCounter.toString(36)}${Math.random().toString(36).slice(2, 6)}`
 }
 
+/** The two fields grouping reads, shared by path-keyed and id-keyed tabs. */
+export type GroupableTab = Pick<WorkspaceTab, "pinned" | "groupId">
+
 /** A tab's effective group. Pinned tabs are never grouped. */
-export function groupIdOf(tab: WorkspaceTab): string | null {
+export function groupIdOf(tab: GroupableTab): string | null {
   return tab.pinned ? null : (tab.groupId ?? null)
 }
 
@@ -35,8 +38,8 @@ export function groupIdOf(tab: WorkspaceTab): string | null {
  * seeded at index 0 and stays there on its own. With no groups in play this
  * function is an order-preserving copy.
  */
-export function normalizeTabs(tabs: WorkspaceTab[]): WorkspaceTab[] {
-  const result: WorkspaceTab[] = []
+export function normalizeTabs<T extends GroupableTab>(tabs: T[]): T[] {
+  const result: T[] = []
   const flushed = new Set<string>()
 
   for (const tab of tabs) {
@@ -56,9 +59,9 @@ export function normalizeTabs(tabs: WorkspaceTab[]): WorkspaceTab[] {
 }
 
 /** One run of the tab strip: a loose tab, or a group and its members. */
-export type StripSegment =
-  | { kind: "tab"; tab: WorkspaceTab }
-  | { kind: "group"; group: TabGroup; tabs: WorkspaceTab[] }
+export type StripSegment<T extends GroupableTab = WorkspaceTab> =
+  | { kind: "tab"; tab: T }
+  | { kind: "group"; group: TabGroup; tabs: T[] }
 
 /**
  * Chunk the flat tab list into what a bar actually renders. Tabs whose group
@@ -67,14 +70,13 @@ export type StripSegment =
  * Use this to build a custom bar out of the headless primitives; the
  * batteries-included `<WorkspaceTabBar />` renders exactly these segments.
  */
-export function buildStrip(
-  tabs: WorkspaceTab[],
+export function buildStrip<T extends GroupableTab = WorkspaceTab>(
+  tabs: T[],
   groups: TabGroup[],
-): StripSegment[] {
+): StripSegment<T>[] {
   const byId = new Map(groups.map((g) => [g.id, g]))
-  const segments: StripSegment[] = []
-  let current: { kind: "group"; group: TabGroup; tabs: WorkspaceTab[] } | null =
-    null
+  const segments: StripSegment<T>[] = []
+  let current: { kind: "group"; group: TabGroup; tabs: T[] } | null = null
 
   for (const tab of tabs) {
     const groupId = groupIdOf(tab)
@@ -96,7 +98,7 @@ export function buildStrip(
 
 /** Tabs hidden from the strip because their group is collapsed. */
 export function isHiddenByCollapse(
-  tab: WorkspaceTab,
+  tab: GroupableTab,
   groups: TabGroup[],
 ): boolean {
   const groupId = groupIdOf(tab)
