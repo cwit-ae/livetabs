@@ -1,5 +1,13 @@
 # @live-tabs/next
 
+## 0.4.0
+
+No code changes. The version moves with the fixed group.
+
+### Patch Changes
+
+- @live-tabs/core@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes

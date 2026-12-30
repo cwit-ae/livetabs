@@ -10,6 +10,20 @@ Per-package changelogs live alongside each package:
 All packages are in one **fixed version group**, so they release together and
 an adapter never drifts from the core it targets.
 
+## 0.4.0
+
+**Isolated tabs in `@live-tabs/tanstack-router`.** `createTabWorkspace` and
+`<TabPages>` give every tab a router of its own, so params, search, layouts,
+guards, loaders and error screens belong to the tab and a hidden tab can never
+turn into another record. Pages off screen sleep (React `<Activity>`) unless
+they ask to run. Includes unsaved-work protection, Back and Forward across
+tabs, reopening, duplicating, pinning, blank tabs, reload persistence and a
+single-tab mode. `<TabPages>` needs React 19.2 or later.
+
+`@live-tabs/core` gains the matching id-keyed store, `createTabSessionStore`.
+Everything that existed before is unchanged, and `@live-tabs/next` and
+`@live-tabs/react-router` have no code changes.
+
 ## 0.3.0
 
 **Keep-alive fixes in `@live-tabs/tanstack-router`.** A kept page now renders
