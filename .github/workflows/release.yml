@@ -31,9 +31,11 @@ jobs:
           node-version: 24
           cache: npm
           registry-url: https://registry.npmjs.org
-      # Trusted publishing (OIDC) requires npm >= 11.5.1. npm@latest needs Node 22.22+ or 24.15+.
+      # Trusted publishing (OIDC) requires npm >= 11.5.1. Stay on
+      # npm 11: npm 12 changed the output of `npm info --json`, so changesets thinks
+      # nothing is published yet and tries to publish the same version again.
       - name: Upgrade npm for OIDC publishing
-        run: npm install -g npm@latest
+        run: npm install -g npm@11
       - run: npm ci
       - run: npm run build
       - uses: changesets/action@v1

@@ -311,7 +311,7 @@ done
   branches after merging, rather than keeping several alive with different
   versions.
 - **`ENEEDAUTH` / OIDC not used in CI** — the runner's npm is too old. The
-  workflow runs `npm install -g npm@latest`; ensure that step is present and
+  workflow runs `npm install -g npm@11`; ensure that step is present and
   `permissions: id-token: write` is set.
 - **`402 Payment Required` / private publish error on a scoped package** —
   missing public access. The scoped packages set `publishConfig.access:
