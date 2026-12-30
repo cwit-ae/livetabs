@@ -18,7 +18,24 @@ export {
   isHiddenByCollapse,
   nextGroupId,
 } from "./groups"
-export type { TabGroup, StripSegment } from "./groups"
+export type { GroupableTab, TabGroup, StripSegment } from "./groups"
+
+// Id-keyed tabs for isolated workspaces (each tab a place of its own).
+export {
+  createTabSessionStore,
+  snapshotTabSession,
+  parseTabSession,
+} from "./session"
+export type {
+  SessionTab,
+  SessionTabInput,
+  ClosedTab,
+  TabSessionLimits,
+  TabSessionOptions,
+  TabSessionSnapshot,
+  TabSessionState,
+  TabSessionStore,
+} from "./session"
 
 // Session persistence (opt-in — restores the strip, never the pages).
 export {

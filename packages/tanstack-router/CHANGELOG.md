@@ -1,5 +1,16 @@
 # @live-tabs/tanstack-router
 
+## 0.4.0
+
+### Minor Changes
+
+- 6ef61ad: Isolated tabs for TanStack Router: `createTabWorkspace`, `<TabPages>` and friends. Each tab gets a router of its own, so nested layouts, guards and error screens apply in every tab, a hidden tab can never turn into another record, and pages off screen sleep instead of refetching. Includes unsaved-work protection, reopening closed tabs, pinning, duplicates, Back and Forward across tabs, and a single-tab mode. Everything that existed before is unchanged.
+
+### Patch Changes
+
+- Updated dependencies [6ef61ad]
+  - @live-tabs/core@0.4.0
+
 ## 0.3.0
 
 ### Patch Changes

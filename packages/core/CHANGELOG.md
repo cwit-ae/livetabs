@@ -1,5 +1,11 @@
 # @live-tabs/core
 
+## 0.4.0
+
+### Minor Changes
+
+- 6ef61ad: Add `createTabSessionStore`, `snapshotTabSession` and `parseTabSession`: a tab store keyed by id instead of path, used by the isolated tabs in `@live-tabs/tanstack-router`. The group helpers (`groupIdOf`, `normalizeTabs`, `buildStrip`, `isHiddenByCollapse`) now accept both kinds of tab. Existing stores behave as before.
+
 ## 0.3.0
 
 No code changes. The version moves with the fixed group; only the README and

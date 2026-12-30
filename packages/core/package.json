@@ -1,6 +1,6 @@
 {
   "name": "@live-tabs/core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Router-agnostic core for live-tabs: workspace-tabs store, registry, headless tab primitives, and the RouterAdapter seam.",
   "license": "MIT",
   "author": "live-tabs contributors",
