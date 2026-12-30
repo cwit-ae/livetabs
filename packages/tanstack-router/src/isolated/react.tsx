@@ -178,8 +178,11 @@ export function useTabTitle(title: string | null | undefined): void {
 }
 
 /**
- * Tells the tab its page has unsaved work. The tab then stays awake, asks
- * before it closes, and can save on the way out through `save`.
+ * Tells the tab its page has unsaved work. The tab then stays mounted past
+ * `keepLive`, asks before it closes, and can save on the way out through `save`.
+ *
+ * Off screen it still sleeps like any other page: an autosave that runs from an
+ * effect or a timer stops until the tab is shown again, unless the page `runs`.
  */
 export function useTabUnsaved(
   unsaved: boolean,

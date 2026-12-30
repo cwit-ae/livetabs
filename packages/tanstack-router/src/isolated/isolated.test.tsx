@@ -452,6 +452,24 @@ describe("isolated tabs", () => {
     expect(window.sessionStorage.getItem("tabs")).toBeNull()
   })
 
+  it("leaves no closed page in the address bar on reset", async () => {
+    const history = createBrowserHistory()
+    await start({ history })
+    await click("open 1")
+    await run(() => workspace.reset())
+    expect(screen.getByText("home page")).toBeVisible()
+    expect(history.location.href).toBe("/")
+  })
+
+  it("leaves an address outside the tabs alone on reset", async () => {
+    const history = createBrowserHistory()
+    await start({ history, inScope: (href) => !href.startsWith("/login"), leave: () => {} })
+    await click("open 1")
+    await run(() => history.push("/login"))
+    await run(() => workspace.reset())
+    expect(history.location.href).toBe("/login")
+  })
+
   it("ignores Back from a page that is not on screen", async () => {
     await start({ history: createBrowserHistory() })
     await click("open 1")

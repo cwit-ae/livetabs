@@ -172,7 +172,8 @@ DOM and typed text, while its effects are cleaned up as if it had unmounted, so
 twenty open tabs cost one page's worth of requests. A page that cannot survive
 that (a rich text editor, a live session) can stay running: return
 `runs: true` from `identify`, and ignore window-wide keys in it while
-`useTabActive()` is false. Only the `keepLive` most recent tabs (default 5) and
+`useTabActive()` is false. This includes autosave: a timer or effect that saves
+stops while its tab is off screen, unless the page `runs`. Only the `keepLive` most recent tabs (default 5) and
 those with unsaved work stay mounted; the others load again when visited.
 
 **Limits.** Past `maxTabs` (default 20) the least recently used tab closes.

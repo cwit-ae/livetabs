@@ -665,6 +665,12 @@ export function createTabWorkspace(options: TabWorkspaceOptions): TabWorkspace {
       unsaved.clear()
       records.clear()
       withEntry("none", () => store.getState().reset())
+      // The address of a page that is gone would bring it back on reload.
+      if (inScope(browser.location.href)) {
+        const home = recordOf(store.getState().activeId)!
+        write("replace", home.location.href, home.location.state, home.id)
+        home.location = browser.location
+      }
       clearTimeout(saveTimer)
       saveTimer = undefined
       try {
